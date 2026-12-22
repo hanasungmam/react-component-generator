@@ -22,18 +22,15 @@ const WRITE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 // 턴 도중 시스템이 주입하는 user 항목은 사용자 프롬프트가 아니다.
 const INJECTED = /^\s*<(system-reminder|task-notification|local-command|command-name)/;
 
-const textOf = (e: Entry): string | undefined => {
-  const c = e.message?.content;
-  if (typeof c === 'string') return c;
-  if (!Array.isArray(c)) return undefined;
-  const texts = c.filter((b) => b.type === 'text').map((b) => b.text ?? '');
-  return texts.length ? texts.join('\n') : undefined;
-};
-
+// 블록 단위로 판정한다: 주입 텍스트가 아닌 text/image 블록이 하나라도 있으면 사용자 프롬프트다.
 const isUserPrompt = (e: Entry) => {
   if (e.type !== 'user' || e.isMeta) return false;
-  const text = textOf(e);
-  return text !== undefined && !INJECTED.test(text);
+  const c = e.message?.content;
+  if (typeof c === 'string') return !INJECTED.test(c);
+  if (!Array.isArray(c)) return false;
+  return c.some(
+    (b) => b.type === 'image' || (b.type === 'text' && !INJECTED.test(b.text ?? '')),
+  );
 };
 
 try {
@@ -82,7 +79,11 @@ try {
       if (WRITE_TOOLS.has(b.name ?? '') && CODE_FILE.test(filePath) && !failed.has(b.id ?? '')) {
         lastEdit = seq;
       }
-      if ((b.name === 'Agent' || b.name === 'Task') && b.input?.subagent_type === 'evaluator') {
+      if (
+        (b.name === 'Agent' || b.name === 'Task') &&
+        b.input?.subagent_type === 'evaluator' &&
+        !failed.has(b.id ?? '')
+      ) {
         lastEval = seq;
       }
     }
