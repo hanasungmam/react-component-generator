@@ -40,6 +40,36 @@
   font-size: 1rem;
 }
 
+/* 언어 전환: 선택된 쪽이 반전되는 2칸 스위치 */
+.lang-toggle {
+  display: flex;
+  border: 2px solid var(--ink);
+}
+
+.lang-btn {
+  min-height: 26px;
+  padding: 0 10px;
+  background: var(--screen);
+  border: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.9375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lang-btn + .lang-btn {
+  border-left: 2px solid var(--ink);
+}
+
+.lang-btn:hover:not(.lang-btn--active) {
+  background: var(--hi);
+}
+
+.lang-btn--active {
+  background: var(--ink);
+  color: var(--screen);
+}
+
 /* ───────── 창 ───────── */
 
 .win {
@@ -633,7 +663,7 @@
     font-size: 0.9rem;
   }
 
-  .menubar-status span:first-child {
+  .menubar-status {
     display: none;
   }
 

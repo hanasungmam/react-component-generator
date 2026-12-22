@@ -4,6 +4,8 @@ import { ComponentCard } from './components/ComponentCard';
 import { PixelMac } from './components/PixelMac';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
 import { usePersistentState } from './hooks/usePersistentState';
+import { useI18n } from './i18n/context';
+import { LANGS } from './i18n/messages';
 import { addToHistory } from './utils/promptHistory';
 import { STORAGE_KEYS } from './utils/storageKeys';
 import type { Provider } from './types';
@@ -13,6 +15,9 @@ const PROVIDER_CONFIG = {
   anthropic: { label: 'Anthropic', placeholder: 'sk-ant-...' },
   google: { label: 'Google', placeholder: 'AIza...' },
 } as const;
+
+// 언어 이름은 현재 화면 언어와 상관없이 항상 자기 언어로 보여준다.
+const LANG_NAMES = { ko: '한국어', en: 'English' } as const;
 
 const EMPTY_KEYS: Record<Provider, string> = { anthropic: '', google: '' };
 
@@ -37,6 +42,7 @@ function deserializeHistory(raw: unknown): string[] {
 }
 
 function App() {
+  const { lang, setLang, t } = useI18n();
   const [apiKeys, setApiKeys] = usePersistentState<Record<Provider, string>>(
     STORAGE_KEYS.apiKeys,
     EMPTY_KEYS,
@@ -71,7 +77,7 @@ function App() {
 
   const handleGenerate = (prompt: string) => {
     if (!apiKey.trim() && !hasEnvKey) {
-      alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
+      alert(t('alert.keyRequired', { provider: PROVIDER_CONFIG[provider].label }));
       return;
     }
     setPromptHistory((prev) => addToHistory(prev, prompt));
@@ -88,18 +94,32 @@ function App() {
     <div className="app">
       <header className="menubar">
         <PixelMac size={20} />
-        <h1 className="menubar-title">React 컴포넌트 생성기</h1>
-        <div className="menubar-status" aria-label="현재 작업 상태">
-          <span>{activeProvider} 사용 중</span>
-          <span>컴포넌트 {components.length}개</span>
+        <h1 className="menubar-title">{t('app.title')}</h1>
+        <div className="menubar-status" aria-label={t('status.label')}>
+          <span>{t('status.provider', { provider: activeProvider })}</span>
+          <span>{t('status.count', { count: components.length })}</span>
+        </div>
+        <div className="lang-toggle" role="group" aria-label={t('lang.label')}>
+          {LANGS.map((code) => (
+            <button
+              key={code}
+              type="button"
+              className={`lang-btn ${lang === code ? 'lang-btn--active' : ''}`}
+              aria-pressed={lang === code}
+              lang={code}
+              onClick={() => setLang(code)}
+            >
+              {LANG_NAMES[code]}
+            </button>
+          ))}
         </div>
       </header>
 
       <div className="desktop">
         <main className="workspace">
-          <section className="win win--prompt" aria-label="컴포넌트 생성">
+          <section className="win win--prompt" aria-label={t('section.generate')}>
             <div className="win-title">
-              <span>새 컴포넌트</span>
+              <span>{t('win.new')}</span>
             </div>
             <div className="win-body">
               <PromptInput
@@ -110,13 +130,13 @@ function App() {
             </div>
           </section>
 
-          <aside className="win win--settings" aria-label="실행 설정">
+          <aside className="win win--settings" aria-label={t('section.settings')}>
             <div className="win-title">
-              <span>설정</span>
+              <span>{t('win.settings')}</span>
             </div>
             <div className="win-body">
               <div className="field">
-                <label htmlFor="provider">AI 제공자</label>
+                <label htmlFor="provider">{t('settings.provider')}</label>
                 <select
                   id="provider"
                   value={provider}
@@ -130,7 +150,7 @@ function App() {
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="api-key">API 키</label>
+                <label htmlFor="api-key">{t('settings.apiKey')}</label>
                 <div className="api-key-field">
                   <input
                     id="api-key"
@@ -139,7 +159,7 @@ function App() {
                     onChange={(e) => setApiKey(e.target.value)}
                     placeholder={
                       hasEnvKey
-                        ? '서버 키 사용 중 (직접 입력으로 덮어쓰기 가능)'
+                        ? t('settings.keyPlaceholderEnv')
                         : PROVIDER_CONFIG[provider].placeholder
                     }
                   />
@@ -148,16 +168,12 @@ function App() {
                     onClick={() => setShowKey(!showKey)}
                     type="button"
                   >
-                    {showKey ? '숨기기' : '보기'}
+                    {showKey ? t('settings.hide') : t('settings.show')}
                   </button>
                 </div>
-                <p className="key-note">
-                  입력한 키는 이 브라우저에 저장됩니다. 공용 PC에서는 사용 후 지워주세요.
-                </p>
+                <p className="key-note">{t('settings.keyNote')}</p>
                 <p className={`key-status ${hasEnvKey ? 'key-status--ready' : ''}`}>
-                  {hasEnvKey
-                    ? '.env 키가 연결되어 있습니다.'
-                    : '직접 입력하거나 서버 환경변수를 설정하세요.'}
+                  {hasEnvKey ? t('settings.keyReady') : t('settings.keyMissing')}
                 </p>
               </div>
             </div>
@@ -173,12 +189,12 @@ function App() {
           </div>
         )}
 
-        <section className="results-section" aria-label="생성 결과">
+        <section className="results-section" aria-label={t('section.results')}>
           {components.length > 0 && (
             <div className="results-header">
-              <h2>생성된 컴포넌트 {components.length}개</h2>
+              <h2>{t('results.header', { count: components.length })}</h2>
               <button className="btn btn--danger" onClick={clearAll}>
-                전체 삭제
+                {t('results.clearAll')}
               </button>
             </div>
           )}
@@ -186,13 +202,13 @@ function App() {
           {components.length === 0 && !isLoading && (
             <div className="win win--empty">
               <div className="win-title">
-                <span>내 컴포넌트</span>
+                <span>{t('win.mine')}</span>
               </div>
               <div className="win-body empty-body">
                 <PixelMac size={112} className="empty-mac" />
                 <div className="empty-copy">
-                  <h2>아직 만든 컴포넌트가 없습니다.</h2>
-                  <p>위 입력창에 요청을 쓰고 컴포넌트 생성을 눌러보세요.</p>
+                  <h2>{t('results.emptyTitle')}</h2>
+                  <p>{t('results.emptyHint')}</p>
                 </div>
               </div>
             </div>
@@ -201,10 +217,10 @@ function App() {
           {isLoading && (
             <div className="win win--loading" role="status">
               <div className="win-title">
-                <span>생성 중</span>
+                <span>{t('win.generating')}</span>
               </div>
               <div className="win-body">
-                <p>컴포넌트를 생성하고 있습니다...</p>
+                <p>{t('results.loading')}</p>
                 <div className="loading-bar" aria-hidden="true">
                   <div className="loading-bar-fill" />
                 </div>

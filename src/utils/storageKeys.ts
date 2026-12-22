@@ -4,4 +4,5 @@ export const STORAGE_KEYS = {
   provider: 'rcg:provider',
   promptHistory: 'rcg:prompt-history',
   components: 'rcg:components',
+  language: 'rcg:language',
 } as const;
