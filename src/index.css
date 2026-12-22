@@ -1,0 +1,75 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --ink: #15151b;
+  --platinum: #e2e2dc;
+  --platinum-deep: #c9c9c1;
+  --screen: #fbfbf8;
+  --desk: #2a7f7a;
+  --desk-dither: #256f6b;
+  --hi: #ffd84a;
+  --danger: #d6402f;
+  --danger-soft: #ffe3dd;
+  --ok: #1e6b3a;
+  --muted: #4b4b57;
+
+  --font-pixel: 'NeoDunggeunmo', 'Neo둥근모', 'Pretendard Variable', Pretendard, sans-serif;
+  --font-text: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Segoe UI',
+    'Malgun Gothic', sans-serif;
+  --font-code: ui-monospace, 'D2Coding', 'Cascadia Mono', Consolas, monospace;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-text);
+  color: var(--ink);
+  /* 데스크톱 바탕: 4px 체커 디더링 */
+  background-color: var(--desk);
+  background-image: conic-gradient(
+    var(--desk-dither) 25%,
+    transparent 0 50%,
+    var(--desk-dither) 0 75%,
+    transparent 0
+  );
+  background-size: 4px 4px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--hi);
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--hi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
