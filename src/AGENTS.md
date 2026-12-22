@@ -33,5 +33,9 @@ bun run test src/components/PromptInput.test.tsx
 - Do: 새로고침 후에도 유지할 상태는 `hooks/usePersistentState`와 `utils/storageKeys`의 `STORAGE_KEYS`를 쓴다. `localStorage`를 컴포넌트에서 직접 읽고 쓰지 않는다. 손상된 JSON, 용량 초과, 접근 차단을 이 훅이 한 곳에서 처리한다. (근거: `hooks/usePersistentState.ts`)
 - Do: 저장된 값은 반드시 `deserialize`로 형식을 검증한다. 사용자가 직접 고치거나 이전 버전이 남긴 값이 들어올 수 있고, `createdAt`처럼 JSON을 거치면 타입이 바뀌는 값(Date -> 문자열)도 있다. (근거: `hooks/useComponentGenerator.ts`의 `deserializeComponents`)
 - Do: API 키는 Provider별로 따로 저장한다(`rcg:api-keys`). 화면에는 저장 사실을 안내하는 문구가 있으므로 저장 방식을 바꾸면 문구도 함께 고친다. (근거: `App.tsx`의 `key-note`)
+- Do: 화면에 보이는 문구는 `useI18n()`의 `t('키')`로 쓰고, 새 키는 `i18n/messages.ts`의 `ko`와 `en`에 함께 추가한다. 한쪽만 추가하면 `i18n/translate.test.ts`의 키·자리표시자 일관성 테스트가 실패한다. 컴포넌트에 한글/영문 문구를 직접 쓰지 않는다.
+- Do: 순수 함수(`utils/`)는 문구를 직접 돌려주지 않고 `errorKey` 같은 키를 돌려준다. 번역은 화면에서 한다. (근거: `utils/validatePrompt.ts`)
+- Do: AI에 보내는 입력인 예시 프롬프트는 번역하지 않고 `EXAMPLES[lang]`에 언어별로 따로 둔다.
+- Don't: 서버가 돌려주는 오류 문구(`server/index.ts`의 한국어 메시지)는 아직 번역되지 않는다. 화면에 그대로 보인다는 점을 염두에 둔다. (근거: `server/index.ts:196`, `server/index.ts:203`)
 - Don't: API 키, 프롬프트 기록 등 저장 값을 `console.log`나 에러 메시지에 출력하지 않는다.
 - Do: 모션은 `prefers-reduced-motion`에서 꺼져야 한다. 새 애니메이션을 추가해도 `index.css` 하단의 전역 규칙이 적용되는지 확인한다.

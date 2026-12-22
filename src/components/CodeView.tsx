@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useI18n } from '../i18n/context';
 
 interface CodeViewProps {
   code: string;
 }
 
 export function CodeView({ code }: CodeViewProps) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -17,7 +19,7 @@ export function CodeView({ code }: CodeViewProps) {
     <div className="code-panel">
       <div className="code-toolbar">
         <button className="btn btn--primary" onClick={handleCopy}>
-          {copied ? '복사됨!' : '복사'}
+          {copied ? t('code.copied') : t('code.copy')}
         </button>
       </div>
       <pre className="code-block">

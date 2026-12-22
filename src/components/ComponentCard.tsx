@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { GeneratedComponent } from '../types';
+import { useI18n } from '../i18n/context';
 import { LivePreview } from './LivePreview';
 import { CodeView } from './CodeView';
 
@@ -13,9 +14,10 @@ interface ComponentCardProps {
 type Tab = 'preview' | 'code';
 
 export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: ComponentCardProps) {
+  const { lang, t } = useI18n();
   const [activeTab, setActiveTab] = useState<Tab>('preview');
   const [previewKey, setPreviewKey] = useState(0);
-  const createdAt = component.createdAt.toLocaleTimeString('ko-KR', {
+  const createdAt = component.createdAt.toLocaleTimeString(lang === 'ko' ? 'ko-KR' : 'en-US', {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -23,7 +25,7 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
   return (
     <article className="win component-card">
       <div className="win-title">
-        <span>{createdAt} 생성</span>
+        <span>{t('card.created', { time: createdAt })}</span>
       </div>
       <div className="card-header">
         <p className="card-prompt">{component.prompt}</p>
@@ -31,8 +33,8 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
           <button
             className="btn btn--square"
             onClick={() => setPreviewKey((k) => k + 1)}
-            title="미리보기 새로고침"
-            aria-label="미리보기 새로고침"
+            title={t('card.refresh')}
+            aria-label={t('card.refresh')}
           >
             ↻
           </button>
@@ -41,10 +43,10 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
             onClick={() => onRegenerate(component.prompt)}
             disabled={isLoading}
           >
-            {isLoading ? '생성 중...' : '재생성'}
+            {isLoading ? t('prompt.generating') : t('card.regenerate')}
           </button>
           <button className="btn btn--danger" onClick={() => onRemove(component.id)}>
-            삭제
+            {t('card.remove')}
           </button>
         </div>
       </div>
@@ -55,7 +57,7 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
           className={`tab ${activeTab === 'preview' ? 'tab--active' : ''}`}
           onClick={() => setActiveTab('preview')}
         >
-          미리보기
+          {t('card.tabPreview')}
         </button>
         <button
           role="tab"
@@ -63,7 +65,7 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
           className={`tab ${activeTab === 'code' ? 'tab--active' : ''}`}
           onClick={() => setActiveTab('code')}
         >
-          코드
+          {t('card.tabCode')}
         </button>
       </div>
       <div className="card-content" role="tabpanel">
