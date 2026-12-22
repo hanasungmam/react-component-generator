@@ -3,6 +3,9 @@ import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { PixelMac } from './components/PixelMac';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
+import { usePersistentState } from './hooks/usePersistentState';
+import { addToHistory } from './utils/promptHistory';
+import { STORAGE_KEYS } from './utils/storageKeys';
 import type { Provider } from './types';
 import './App.css';
 
@@ -11,10 +14,45 @@ const PROVIDER_CONFIG = {
   google: { label: 'Google', placeholder: 'AIza...' },
 } as const;
 
+const EMPTY_KEYS: Record<Provider, string> = { anthropic: '', google: '' };
+
+function deserializeProvider(raw: unknown): Provider {
+  if (raw === 'anthropic' || raw === 'google') return raw;
+  throw new Error('invalid provider');
+}
+
+function deserializeApiKeys(raw: unknown): Record<Provider, string> {
+  const keys = raw as Partial<Record<Provider, unknown>> | null;
+  return {
+    anthropic: typeof keys?.anthropic === 'string' ? keys.anthropic : '',
+    google: typeof keys?.google === 'string' ? keys.google : '',
+  };
+}
+
+function deserializeHistory(raw: unknown): string[] {
+  if (!Array.isArray(raw) || !raw.every((item) => typeof item === 'string')) {
+    throw new Error('invalid history');
+  }
+  return raw;
+}
+
 function App() {
-  const [apiKey, setApiKey] = useState('');
+  const [apiKeys, setApiKeys] = usePersistentState<Record<Provider, string>>(
+    STORAGE_KEYS.apiKeys,
+    EMPTY_KEYS,
+    { deserialize: deserializeApiKeys },
+  );
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
+  const [provider, setProvider] = usePersistentState<Provider>(STORAGE_KEYS.provider, 'google', {
+    deserialize: deserializeProvider,
+  });
+  const [promptHistory, setPromptHistory] = usePersistentState<string[]>(
+    STORAGE_KEYS.promptHistory,
+    [],
+    { deserialize: deserializeHistory },
+  );
+  const apiKey = apiKeys[provider];
+  const setApiKey = (value: string) => setApiKeys((prev) => ({ ...prev, [provider]: value }));
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
@@ -36,12 +74,12 @@ function App() {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
     }
+    setPromptHistory((prev) => addToHistory(prev, prompt));
     generate(prompt, apiKey || undefined, provider);
   };
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
-    setApiKey('');
   };
 
   const activeProvider = PROVIDER_CONFIG[provider].label;
@@ -64,7 +102,11 @@ function App() {
               <span>새 컴포넌트</span>
             </div>
             <div className="win-body">
-              <PromptInput onGenerate={handleGenerate} isLoading={isLoading} />
+              <PromptInput
+                onGenerate={handleGenerate}
+                isLoading={isLoading}
+                history={promptHistory}
+              />
             </div>
           </section>
 
@@ -109,6 +151,9 @@ function App() {
                     {showKey ? '숨기기' : '보기'}
                   </button>
                 </div>
+                <p className="key-note">
+                  입력한 키는 이 브라우저에 저장됩니다. 공용 PC에서는 사용 후 지워주세요.
+                </p>
                 <p className={`key-status ${hasEnvKey ? 'key-status--ready' : ''}`}>
                   {hasEnvKey
                     ? '.env 키가 연결되어 있습니다.'

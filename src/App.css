@@ -312,6 +312,13 @@
   font-size: 0.875rem;
 }
 
+.key-note {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 .key-status {
   margin-top: 10px;
   color: var(--muted);

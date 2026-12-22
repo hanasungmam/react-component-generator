@@ -30,5 +30,8 @@ bun run test src/components/PromptInput.test.tsx
 - Do: 생성 버튼의 접근 가능한 이름 `컴포넌트 생성`, 로딩 중 이름 `생성 중...`을 바꾸면 테스트도 함께 고친다. (근거: `components/PromptInput.test.tsx:9`, `components/PromptInput.test.tsx:27`)
 - Don't: `PromptInput` 안에 `textbox` 역할 요소(input, textarea)를 추가하지 않는다. 테스트가 `getByRole('textbox')` 하나만 기대한다. (근거: `components/PromptInput.test.tsx:17`)
 - Don't: 프로바이더 기본값을 서버와 따로 바꾸지 않는다. 화면 초기값은 `google`, 서버 기본값은 `anthropic`이다. 변경 시 양쪽을 확인한다. (근거: `App.tsx:17`)
-- Don't: API 키를 `localStorage` 등에 저장하지 않는다. 키는 입력 상태로만 유지되고 프로바이더를 바꾸면 비워진다. (근거: `App.tsx:41-44`)
+- Do: 새로고침 후에도 유지할 상태는 `hooks/usePersistentState`와 `utils/storageKeys`의 `STORAGE_KEYS`를 쓴다. `localStorage`를 컴포넌트에서 직접 읽고 쓰지 않는다. 손상된 JSON, 용량 초과, 접근 차단을 이 훅이 한 곳에서 처리한다. (근거: `hooks/usePersistentState.ts`)
+- Do: 저장된 값은 반드시 `deserialize`로 형식을 검증한다. 사용자가 직접 고치거나 이전 버전이 남긴 값이 들어올 수 있고, `createdAt`처럼 JSON을 거치면 타입이 바뀌는 값(Date -> 문자열)도 있다. (근거: `hooks/useComponentGenerator.ts`의 `deserializeComponents`)
+- Do: API 키는 Provider별로 따로 저장한다(`rcg:api-keys`). 화면에는 저장 사실을 안내하는 문구가 있으므로 저장 방식을 바꾸면 문구도 함께 고친다. (근거: `App.tsx`의 `key-note`)
+- Don't: API 키, 프롬프트 기록 등 저장 값을 `console.log`나 에러 메시지에 출력하지 않는다.
 - Do: 모션은 `prefers-reduced-motion`에서 꺼져야 한다. 새 애니메이션을 추가해도 `index.css` 하단의 전역 규칙이 적용되는지 확인한다.

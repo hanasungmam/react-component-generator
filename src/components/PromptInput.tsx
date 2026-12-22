@@ -4,6 +4,8 @@ import { validatePrompt, PROMPT_MAX_LENGTH } from '../utils/validatePrompt';
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
   isLoading: boolean;
+  /** 최근에 생성한 프롬프트(최신순). 비어 있으면 영역을 숨긴다. */
+  history?: string[];
 }
 
 const EXAMPLES = [
@@ -15,7 +17,7 @@ const EXAMPLES = [
   '테이블 행 상세보기 패널. 선택한 고객의 기본 정보와 최근 활동 표시',
 ];
 
-export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
+export function PromptInput({ onGenerate, isLoading, history = [] }: PromptInputProps) {
   const [prompt, setPrompt] = useState('');
 
   const validation = validatePrompt(prompt);
@@ -77,6 +79,24 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
           </button>
         </div>
       </form>
+      {history.length > 0 && (
+        <div className="prompt-examples">
+          <p className="examples-label">최근 프롬프트</p>
+          <ul className="example-list">
+            {history.map((item) => (
+              <li key={item}>
+                <button
+                  className="example-row"
+                  onClick={() => handleExampleClick(item)}
+                  type="button"
+                >
+                  {item}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="prompt-examples">
         <p className="examples-label">예시 프롬프트</p>
         <ul className="example-list">

@@ -1,5 +1,24 @@
 import { useState, useCallback } from 'react';
 import type { GeneratedComponent, Provider } from '../types';
+import { usePersistentState } from './usePersistentState';
+import { STORAGE_KEYS } from '../utils/storageKeys';
+
+/** 저장된 JSON(createdAt이 문자열)을 검증하고 GeneratedComponent[]로 복원한다. */
+function deserializeComponents(raw: unknown): GeneratedComponent[] {
+  if (!Array.isArray(raw)) throw new Error('invalid components');
+  return raw.map((item) => {
+    if (
+      typeof item?.id !== 'string' ||
+      typeof item?.prompt !== 'string' ||
+      typeof item?.code !== 'string' ||
+      typeof item?.createdAt !== 'string' ||
+      Number.isNaN(Date.parse(item.createdAt))
+    ) {
+      throw new Error('invalid component');
+    }
+    return { ...item, createdAt: new Date(item.createdAt) };
+  });
+}
 
 interface UseComponentGeneratorReturn {
   components: GeneratedComponent[];
@@ -11,7 +30,11 @@ interface UseComponentGeneratorReturn {
 }
 
 export function useComponentGenerator(): UseComponentGeneratorReturn {
-  const [components, setComponents] = useState<GeneratedComponent[]>([]);
+  const [components, setComponents] = usePersistentState<GeneratedComponent[]>(
+    STORAGE_KEYS.components,
+    [],
+    { deserialize: deserializeComponents },
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,15 +69,15 @@ export function useComponentGenerator(): UseComponentGeneratorReturn {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [setComponents]);
 
   const removeComponent = useCallback((id: string) => {
     setComponents((prev) => prev.filter((c) => c.id !== id));
-  }, []);
+  }, [setComponents]);
 
   const clearAll = useCallback(() => {
     setComponents([]);
-  }, []);
+  }, [setComponents]);
 
   return { components, isLoading, error, generate, removeComponent, clearAll };
 }
