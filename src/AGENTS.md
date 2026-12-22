@@ -1,0 +1,34 @@
+# src/AGENTS.md
+
+## Module Context
+
+React 19 프런트엔드. 서버가 돌려준 코드를 react-live로 같은 DOM에서 실행해 미리보기를 그린다. 서버와는 `fetch('/api/...')`로만 통신하며 Vite 프록시를 거친다.
+
+## Tech Stack and Constraints
+
+- 스타일은 `App.css`와 `index.css`의 일반 CSS를 쓴다. CSS 프레임워크나 CSS-in-JS를 추가하지 않는다.
+- 웹폰트(Pretendard, 네오둥근모)는 `index.html`의 CDN 링크로 불러온다. 폰트 변수는 `index.css`의 `--font-pixel`, `--font-text`, `--font-code`에 있다.
+- 색과 간격은 `index.css`의 `:root` 변수(`--ink`, `--platinum`, `--hi` 등)를 쓰고, 값을 직접 쓰지 않는다.
+
+## Implementation Patterns
+
+- 창 형태 UI는 `.win` > `.win-title` + `.win-body` 구조를 재사용한다. 버튼은 `.btn`에 `--primary`, `--danger`, `--square` 변형을 붙인다.
+- 서버 호출은 `hooks/useComponentGenerator.ts`에만 둔다. 컴포넌트에서 직접 `/api/generate`를 부르지 않는다. (설정 조회 `/api/config`는 `App.tsx`가 예외적으로 호출한다.)
+
+## Testing Strategy
+
+```bash
+bun run test src/components/PromptInput.test.tsx
+```
+
+- 테스트는 `@testing-library/react`와 `user-event`를 쓰고, 환경은 jsdom이다. (근거: `vite.config.ts:17-19`)
+- 현재 테스트는 `PromptInput`만 있다. 훅과 카드 컴포넌트를 바꿀 때는 테스트를 같이 추가하는 것이 좋다.
+
+## Local Golden Rules
+
+- Hard constraint: 생성된 컴포넌트는 iframe이 아니라 `.preview-render` 안에서 앱과 같은 DOM, 같은 CSS 스코프로 렌더링된다. 따라서 `App.css`, `index.css`에 `button`, `h2`, `p` 같은 요소 선택자를 새로 추가하지 않는다. 생성물의 스타일이 깨진다. 항상 클래스 선택자를 쓴다. (근거: `components/LivePreview.tsx:10-14`)
+- Do: 생성 버튼의 접근 가능한 이름 `컴포넌트 생성`, 로딩 중 이름 `생성 중...`을 바꾸면 테스트도 함께 고친다. (근거: `components/PromptInput.test.tsx:9`, `components/PromptInput.test.tsx:27`)
+- Don't: `PromptInput` 안에 `textbox` 역할 요소(input, textarea)를 추가하지 않는다. 테스트가 `getByRole('textbox')` 하나만 기대한다. (근거: `components/PromptInput.test.tsx:17`)
+- Don't: 프로바이더 기본값을 서버와 따로 바꾸지 않는다. 화면 초기값은 `google`, 서버 기본값은 `anthropic`이다. 변경 시 양쪽을 확인한다. (근거: `App.tsx:17`)
+- Don't: API 키를 `localStorage` 등에 저장하지 않는다. 키는 입력 상태로만 유지되고 프로바이더를 바꾸면 비워진다. (근거: `App.tsx:41-44`)
+- Do: 모션은 `prefers-reduced-motion`에서 꺼져야 한다. 새 애니메이션을 추가해도 `index.css` 하단의 전역 규칙이 적용되는지 확인한다.
