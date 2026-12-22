@@ -13,7 +13,8 @@ React 19 프런트엔드. 서버가 돌려준 코드를 react-live로 같은 DOM
 ## Implementation Patterns
 
 - 창 형태 UI는 `.win` > `.win-title` + `.win-body` 구조를 재사용한다. 버튼은 `.btn`에 `--primary`, `--danger`, `--square` 변형을 붙인다.
-- 서버 호출은 `hooks/useComponentGenerator.ts`에만 둔다. 컴포넌트에서 직접 `/api/generate`를 부르지 않는다. (설정 조회 `/api/config`는 `App.tsx`가 예외적으로 호출한다.)
+- 서버 호출은 `hooks/useComponentGenerator.ts`에만 둔다. 컴포넌트에서 직접 `/api/generate/stream`을 부르지 않는다.
+- 생성 중인 컴포넌트는 훅의 `draft`(저장하지 않음)로 보여준다. 완료되면 같은 `id`로 `components`에 확정되어 `ComponentCard`가 유지되고, `streaming` prop이 꺼지는 순간 코드 탭에서 미리보기 탭으로 넘어간다. 확정할 때 `id`를 바꾸면 카드가 새로 만들어져 전환이 끊긴다. (근거: `hooks/useComponentGenerator.ts`, `components/ComponentCard.tsx`) (설정 조회 `/api/config`는 `App.tsx`가 예외적으로 호출한다.)
 
 ## Testing Strategy
 
@@ -22,7 +23,7 @@ bun run test src/components/PromptInput.test.tsx
 ```
 
 - 테스트는 `@testing-library/react`와 `user-event`를 쓰고, 환경은 jsdom이다. (근거: `vite.config.ts:17-19`)
-- 현재 테스트는 `PromptInput`만 있다. 훅과 카드 컴포넌트를 바꿀 때는 테스트를 같이 추가하는 것이 좋다.
+- 훅(`useComponentGenerator`)과 카드(`ComponentCard`)의 스트리밍 동작, NDJSON 리더(`utils/readNdjson`)에 테스트가 있다. `LivePreview`, `CodeView`는 아직 없다.
 
 ## Local Golden Rules
 
