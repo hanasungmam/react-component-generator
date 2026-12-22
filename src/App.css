@@ -613,6 +613,12 @@
   line-height: 1.7;
 }
 
+/* 스트리밍 중에는 높이를 제한하고 새 줄이 보이도록 아래로 따라간다 */
+.code-block--streaming {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
 /* ───────── 빈 화면 픽셀 Mac ───────── */
 
 .pixel-mac .pm-ink {

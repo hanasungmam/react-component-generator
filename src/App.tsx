@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { PixelMac } from './components/PixelMac';
@@ -63,8 +63,10 @@ function App() {
     anthropic: false,
     google: false,
   });
-  const { components, isLoading, error, generate, removeComponent, clearAll } =
+  const { components, draft, isLoading, error, generate, removeComponent, clearAll } =
     useComponentGenerator();
+  // 생성 중인 draft는 맨 위 카드로 보여주고, 완료되면 같은 id로 확정되어 그 자리에 남는다.
+  const visibleComponents = draft ? [draft, ...components] : components;
 
   useEffect(() => {
     fetch('/api/config')
@@ -75,14 +77,18 @@ function App() {
 
   const hasEnvKey = envKeys[provider];
 
-  const handleGenerate = (prompt: string) => {
-    if (!apiKey.trim() && !hasEnvKey) {
-      alert(t('alert.keyRequired', { provider: PROVIDER_CONFIG[provider].label }));
-      return;
-    }
-    setPromptHistory((prev) => addToHistory(prev, prompt));
-    generate(prompt, apiKey || undefined, provider);
-  };
+  // 카드(memo)가 불필요하게 다시 그려지지 않도록 참조를 유지한다.
+  const handleGenerate = useCallback(
+    (prompt: string) => {
+      if (!apiKey.trim() && !hasEnvKey) {
+        alert(t('alert.keyRequired', { provider: PROVIDER_CONFIG[provider].label }));
+        return;
+      }
+      setPromptHistory((prev) => addToHistory(prev, prompt));
+      generate(prompt, apiKey || undefined, provider);
+    },
+    [apiKey, hasEnvKey, provider, t, setPromptHistory, generate],
+  );
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
@@ -214,7 +220,7 @@ function App() {
             </div>
           )}
 
-          {isLoading && (
+          {isLoading && !draft && (
             <div className="win win--loading" role="status">
               <div className="win-title">
                 <span>{t('win.generating')}</span>
@@ -229,10 +235,11 @@ function App() {
           )}
 
           <div className="results-grid">
-            {components.map((component) => (
+            {visibleComponents.map((component) => (
               <ComponentCard
                 key={component.id}
                 component={component}
+                streaming={component.id === draft?.id}
                 onRemove={removeComponent}
                 onRegenerate={handleGenerate}
                 isLoading={isLoading}

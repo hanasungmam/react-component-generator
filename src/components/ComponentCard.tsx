@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type { GeneratedComponent } from '../types';
 import { useI18n } from '../i18n/context';
 import { LivePreview } from './LivePreview';
@@ -9,13 +9,28 @@ interface ComponentCardProps {
   onRemove: (id: string) => void;
   onRegenerate: (prompt: string) => void;
   isLoading: boolean;
+  /** 코드가 아직 도착하는 중이면 true. 코드 탭을 고정하고 끝나면 미리보기로 넘어간다. */
+  streaming?: boolean;
 }
 
 type Tab = 'preview' | 'code';
 
-export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: ComponentCardProps) {
+// 생성 중에는 draft 카드만 props가 바뀐다. memo로 저장된 카드와 미리보기가 같이 다시 그려지지 않게 한다.
+export const ComponentCard = memo(function ComponentCard({
+  component,
+  onRemove,
+  onRegenerate,
+  isLoading,
+  streaming = false,
+}: ComponentCardProps) {
   const { lang, t } = useI18n();
-  const [activeTab, setActiveTab] = useState<Tab>('preview');
+  const [activeTab, setActiveTab] = useState<Tab>(streaming ? 'code' : 'preview');
+  // 스트리밍 상태가 바뀌는 순간에만 탭을 맞춘다. (렌더 중 상태 조정 패턴)
+  const [wasStreaming, setWasStreaming] = useState(streaming);
+  if (streaming !== wasStreaming) {
+    setWasStreaming(streaming);
+    setActiveTab(streaming ? 'code' : 'preview');
+  }
   const [previewKey, setPreviewKey] = useState(0);
   const createdAt = component.createdAt.toLocaleTimeString(lang === 'ko' ? 'ko-KR' : 'en-US', {
     hour: '2-digit',
@@ -45,7 +60,11 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
           >
             {isLoading ? t('prompt.generating') : t('card.regenerate')}
           </button>
-          <button className="btn btn--danger" onClick={() => onRemove(component.id)}>
+          <button
+            className="btn btn--danger"
+            onClick={() => onRemove(component.id)}
+            disabled={streaming}
+          >
             {t('card.remove')}
           </button>
         </div>
@@ -56,6 +75,7 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
           aria-selected={activeTab === 'preview'}
           className={`tab ${activeTab === 'preview' ? 'tab--active' : ''}`}
           onClick={() => setActiveTab('preview')}
+          disabled={streaming}
         >
           {t('card.tabPreview')}
         </button>
@@ -72,9 +92,9 @@ export function ComponentCard({ component, onRemove, onRegenerate, isLoading }: 
         {activeTab === 'preview' ? (
           <LivePreview key={previewKey} code={component.code} />
         ) : (
-          <CodeView code={component.code} />
+          <CodeView code={component.code} streaming={streaming} />
         )}
       </div>
     </article>
   );
-}
+});
