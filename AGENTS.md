@@ -23,6 +23,7 @@ bun run build               # tsc -b && vite build (타입 검사 포함)
 ### Immutable
 
 - **API 키 경계:** `.env`의 `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY` 값은 서버 밖으로 나가면 안 된다. 클라이언트에는 보유 여부(boolean)만 내려준다. (근거: `server/index.ts:59-62`, `server/index.ts:147-156`)
+- **민감 파일은 읽거나 수정하지 않는다.** `.env`, `.env.*`, `*.local`, 이름에 `credential`/`secret`이 들어간 파일, 키·인증서(`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`), `.ssh/`, `.aws/`, `.npmrc`, `.netrc`가 대상이다. `cat`, `grep` 등 Bash로 우회해 내용을 열람하는 것도 금지다. 차단되면 다른 도구나 스크립트로 우회하지 말고 사용자에게 알린다. 환경변수 값이 필요하면 사용자에게 설정 여부만 확인한다. (근거: `.claude/settings.json`의 `permissions.deny`)
 - **Google 키가 URL 쿼리에 포함된다.** 요청 URL을 로그, 에러 메시지, 응답에 출력하지 않는다. (근거: `server/index.ts:99`)
 - **생성 코드는 `render(...)` 호출이 필수다.** 미리보기는 react-live `noInline` 모드라 `render(<X />)`가 없으면 아무것도 그려지지 않는다. 이 계약은 서버 시스템 프롬프트, `ensureRenderCall`, `LivePreview`가 함께 지킨다. (근거: `src/components/LivePreview.tsx:10`, `server/generator.ts:12-24`, `server/index.ts:11-12`)
 - **생성 코드는 import 문과 TypeScript 문법을 쓸 수 없다.** react-live가 그대로 실행하기 때문이다. 시스템 프롬프트의 규칙을 완화하지 않는다. (근거: `server/index.ts:11`, `server/index.ts:20`)
