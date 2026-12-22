@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { validatePrompt, PROMPT_MAX_LENGTH } from '../utils/validatePrompt';
 
 interface PromptInputProps {
   onGenerate: (prompt: string) => void;
@@ -17,9 +18,12 @@ const EXAMPLES = [
 export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
   const [prompt, setPrompt] = useState('');
 
+  const validation = validatePrompt(prompt);
+  const canSubmit = prompt.trim() !== '' && validation.valid && !isLoading;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (prompt.trim() && !isLoading) {
+    if (canSubmit) {
       onGenerate(prompt.trim());
     }
   };
@@ -39,18 +43,31 @@ export function PromptInput({ onGenerate, isLoading }: PromptInputProps) {
           className="prompt-textarea"
           rows={4}
           aria-label="컴포넌트 요청"
+          aria-invalid={!validation.valid}
+          aria-describedby={validation.valid ? undefined : 'prompt-error'}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
               handleSubmit(e);
             }
           }}
         />
+        <div className="prompt-meta">
+          {validation.error ? (
+            <p id="prompt-error" role="alert" className="prompt-error">
+              {validation.error}
+            </p>
+          ) : (
+            <span className="prompt-hint">Ctrl + Enter로도 생성할 수 있어요.</span>
+          )}
+          <span className={`prompt-count ${validation.valid ? '' : 'prompt-count--over'}`}>
+            {`${prompt.trim().length} / ${PROMPT_MAX_LENGTH}`}
+          </span>
+        </div>
         <div className="prompt-actions">
-          <span className="prompt-hint">Ctrl + Enter로도 생성할 수 있어요.</span>
           <button
             type="submit"
             className="btn btn--primary btn-generate"
-            disabled={!prompt.trim() || isLoading}
+            disabled={!canSubmit}
           >
             {isLoading ? (
               <span className="loading-spinner">생성 중...</span>
