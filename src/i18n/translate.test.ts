@@ -12,7 +12,12 @@ describe('translate', () => {
 
   it('{이름} 자리표시자를 값으로 바꾼다', () => {
     expect(translate('ko', 'status.count', { count: 3 })).toBe('컴포넌트 3개');
-    expect(translate('en', 'status.count', { count: 3 })).toBe('3 components');
+    expect(translate('en', 'status.count', { count: 3 })).toBe('Components: 3');
+  });
+
+  it('영어 개수 문구는 1개일 때도 어색하지 않다(단수/복수 구분이 필요 없는 표현)', () => {
+    expect(translate('en', 'status.count', { count: 1 })).toBe('Components: 1');
+    expect(translate('en', 'results.header', { count: 1 })).toBe('Generated components (1)');
   });
 
   it('숫자 값도 문구에 채운다', () => {

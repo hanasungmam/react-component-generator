@@ -60,7 +60,7 @@ export const en: Record<MessageKey, string> = {
   'app.title': 'React Component Generator',
   'status.label': 'Current status',
   'status.provider': 'Using {provider}',
-  'status.count': '{count} components',
+  'status.count': 'Components: {count}',
   'lang.label': 'Choose language',
 
   'win.new': 'New component',
@@ -92,7 +92,7 @@ export const en: Record<MessageKey, string> = {
   'prompt.examples': 'Example prompts',
   'prompt.tooLong': 'Keep your prompt to {max} characters or fewer.',
 
-  'results.header': '{count} generated components',
+  'results.header': 'Generated components ({count})',
   'results.clearAll': 'Delete all',
   'results.emptyTitle': 'No components yet.',
   'results.emptyHint': 'Describe what you need above and press Generate component.',

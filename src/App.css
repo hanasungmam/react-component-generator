@@ -667,6 +667,11 @@
     display: none;
   }
 
+  /* 상태 표시를 숨기면 오른쪽 정렬을 맡던 margin-left: auto도 사라지므로 스위치가 대신 맡는다. */
+  .lang-toggle {
+    margin-left: auto;
+  }
+
   .win-body {
     padding: 16px;
   }

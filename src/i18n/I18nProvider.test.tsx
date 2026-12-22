@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, render, act } from '@testing-library/react';
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { I18nProvider } from './I18nProvider';
 import { useI18n } from './context';
@@ -46,6 +47,25 @@ describe('I18nProvider', () => {
     const { result } = renderHook(() => useI18n(), { wrapper });
     act(() => result.current.setLang('en'));
     expect(JSON.parse(localStorage.getItem('rcg:language')!)).toBe('en');
+  });
+
+  it('저장된 언어가 첫 렌더 직후(자식의 effect 실행 전)에 문서 lang 속성에 반영된다', () => {
+    localStorage.setItem('rcg:language', JSON.stringify('en'));
+    let langSeenByChild = '';
+    function Probe() {
+      useEffect(() => {
+        langSeenByChild = document.documentElement.lang;
+      }, []);
+      return null;
+    }
+
+    render(
+      <I18nProvider>
+        <Probe />
+      </I18nProvider>,
+    );
+
+    expect(langSeenByChild).toBe('en');
   });
 
   it('언어를 바꾸면 문서의 lang 속성도 바뀐다', () => {

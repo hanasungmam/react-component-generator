@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { STORAGE_KEYS } from '../utils/storageKeys';
@@ -18,7 +18,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   });
 
   // 스크린 리더와 브라우저 번역 기능이 문서 언어를 알 수 있게 한다.
-  useEffect(() => {
+  // 첫 화면이 그려지기 전에 반영해야 저장된 언어와 다른 lang이 잠깐 노출되지 않는다.
+  useLayoutEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
 
