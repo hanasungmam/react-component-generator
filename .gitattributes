@@ -1,0 +1,7 @@
+# 줄바꿈을 git이 자동으로 정규화한다. (Windows에서 LF/CRLF 경고 방지)
+* text=auto
+
+# 바이너리는 변환하지 않는다.
+*.png binary
+*.jpg binary
+*.ico binary
