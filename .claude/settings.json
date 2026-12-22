@@ -26,6 +26,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/evaluator-reminder.ts\"",
+            "timeout": 10,
+            "statusMessage": "evaluator 호출 여부 확인 중..."
+          }
+        ]
+      }
     ]
   },
   "permissions": {
